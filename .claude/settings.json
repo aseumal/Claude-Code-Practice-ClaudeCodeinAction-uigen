@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__playwright"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\aseumal\\.claude\\projects\\c--Users-aseumal-ClaudeCodeInActrion-uigen\\memory"
+    ]
+  }
+}

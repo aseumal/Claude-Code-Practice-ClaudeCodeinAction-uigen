@@ -1,0 +1,128 @@
+"use client";
+
+import { useState } from "react";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
+import { FileSystemProvider } from "@/lib/contexts/file-system-context";
+import { ChatProvider } from "@/lib/contexts/chat-context";
+import { ChatInterface } from "@/components/chat/ChatInterface";
+import { FileTree } from "@/components/editor/FileTree";
+import { CodeEditor } from "@/components/editor/CodeEditor";
+import { PreviewFrame } from "@/components/preview/PreviewFrame";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { HeaderActions } from "@/components/HeaderActions";
+
+interface MainContentProps {
+  user?: {
+    id: string;
+    email: string;
+  } | null;
+  project?: {
+    id: string;
+    name: string;
+    messages: any[];
+    data: any;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+}
+
+export function MainContent({ user, project }: MainContentProps) {
+  const [activeView, setActiveView] = useState<"preview" | "code">("preview");
+
+  return (
+    <FileSystemProvider initialData={project?.data}>
+      <ChatProvider projectId={project?.id} initialMessages={project?.messages}>
+        <div className="h-screen w-screen overflow-hidden bg-neutral-50 flex flex-col">
+          {/* MCP Playwright Banner */}
+          <div className="w-full bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 px-4 py-1.5 flex items-center justify-center gap-3 text-white text-xs font-medium shrink-0">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse inline-block" />
+              Playwright MCP Connected
+            </span>
+            <span className="text-purple-300">·</span>
+            <span>Claude can now see, click, and test your UI in real-time</span>
+            <span className="text-purple-300">·</span>
+            <span className="bg-white/20 px-2 py-0.5 rounded-full text-white/90">@playwright/mcp</span>
+          </div>
+          <ResizablePanelGroup direction="horizontal" className="flex-1">
+            {/* Left Panel - Chat */}
+            <ResizablePanel defaultSize={35} minSize={25} maxSize={50}>
+              <div className="h-full flex flex-col bg-white">
+                {/* Chat Header */}
+                <div className="h-14 flex items-center px-6 border-b border-neutral-200/60">
+                  <h1 className="text-lg font-semibold text-neutral-900 tracking-tight">Anthony's UI Generator</h1>
+                </div>
+
+                {/* Chat Content */}
+                <div className="flex-1 overflow-hidden">
+                  <ChatInterface />
+                </div>
+              </div>
+            </ResizablePanel>
+
+            <ResizableHandle className="w-[1px] bg-neutral-200 hover:bg-neutral-300 transition-colors" />
+
+            {/* Right Panel - Preview/Code */}
+            <ResizablePanel defaultSize={65}>
+              <div className="h-full flex flex-col bg-white">
+                {/* Top Bar */}
+                <div className="h-14 border-b border-neutral-200/60 px-6 flex items-center justify-between bg-neutral-50/50">
+                  <Tabs
+                    value={activeView}
+                    onValueChange={(v) =>
+                      setActiveView(v as "preview" | "code")
+                    }
+                  >
+                    <TabsList className="bg-white/60 border border-neutral-200/60 p-0.5 h-9 shadow-sm">
+                      <TabsTrigger value="preview" className="data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm text-neutral-600 px-4 py-1.5 text-sm font-medium transition-all">Preview</TabsTrigger>
+                      <TabsTrigger value="code" className="data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm text-neutral-600 px-4 py-1.5 text-sm font-medium transition-all">Code</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                  <HeaderActions user={user} projectId={project?.id} />
+                </div>
+
+                {/* Content Area */}
+                <div className="flex-1 overflow-hidden bg-neutral-50">
+                  {activeView === "preview" ? (
+                    <div className="h-full bg-white">
+                      <PreviewFrame />
+                    </div>
+                  ) : (
+                    <ResizablePanelGroup
+                      direction="horizontal"
+                      className="h-full"
+                    >
+                      {/* File Tree */}
+                      <ResizablePanel
+                        defaultSize={30}
+                        minSize={20}
+                        maxSize={50}
+                      >
+                        <div className="h-full bg-neutral-50 border-r border-neutral-200">
+                          <FileTree />
+                        </div>
+                      </ResizablePanel>
+
+                      <ResizableHandle className="w-[1px] bg-neutral-200 hover:bg-neutral-300 transition-colors" />
+
+                      {/* Code Editor */}
+                      <ResizablePanel defaultSize={70}>
+                        <div className="h-full bg-white">
+                          <CodeEditor />
+                        </div>
+                      </ResizablePanel>
+                    </ResizablePanelGroup>
+                  )}
+                </div>
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+      </ChatProvider>
+    </FileSystemProvider>
+  );
+}
