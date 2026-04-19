@@ -1,0 +1,28 @@
+name: Claude PR Review
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Claude PR Review
+        uses: anthropics/claude-code-action@beta
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          direct_prompt: |
+            Review this pull request for Anthony's UI Generator app (Next.js + Tailwind + Prisma).
+            Focus on:
+            - React/TypeScript correctness
+            - Tailwind class usage
+            - Security issues (auth, API routes)
+            - Virtual file system logic correctness
+            - Any breaking changes to the preview pipeline
+            Post a detailed review with inline comments where relevant.
+          allowed_tools: "Bash(npm:*)"
